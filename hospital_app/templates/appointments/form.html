@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ action }} Appointment</h2>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <div class="mb-3">{{ form.patient_id.label }} {{ form.patient_id(class="form-select") }}</div>
+  <div class="mb-3">{{ form.doctor_id.label }} {{ form.doctor_id(class="form-select") }}</div>
+  <div class="mb-3">{{ form.date_time.label }} {{ form.date_time(class="form-control") }}</div>
+  <div class="mb-3">{{ form.reason.label }} {{ form.reason(class="form-control") }}</div>
+  <button class="btn btn-success">{{ form.submit.label.text }}</button>
+  <a class="btn btn-secondary" href="{{ url_for('main.list_appointments') }}">Cancel</a>
+</form>
+{% endblock %}

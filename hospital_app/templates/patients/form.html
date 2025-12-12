@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ action }} Patient</h2>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <div class="mb-3">{{ form.name.label }} {{ form.name(class="form-control") }}</div>
+  <div class="mb-3">{{ form.dob.label }} {{ form.dob(class="form-control") }}</div>
+  <div class="mb-3">{{ form.gender.label }} {{ form.gender(class="form-select") }}</div>
+  <div class="mb-3">{{ form.contact.label }} {{ form.contact(class="form-control") }}</div>
+  <div class="mb-3">{{ form.address.label }} {{ form.address(class="form-control", rows=3) }}</div>
+  <div class="mb-3">{{ form.notes.label }} {{ form.notes(class="form-control", rows=3) }}</div>
+  <button class="btn btn-success">{{ form.submit.label.text }}</button>
+  <a class="btn btn-secondary" href="{{ url_for('main.list_patients') }}">Cancel</a>
+</form>
+{% endblock %}

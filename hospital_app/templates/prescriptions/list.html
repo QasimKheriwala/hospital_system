@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 mb-0"><i class="bi bi-journal-text me-2"></i>Prescriptions for Appointment #{{ appt.id }}</h2>
+  <div>
+    <a class="btn btn-outline-primary" href="{{ url_for('main.export_prescription_pdf', aid=appt.id) }}"><i class="bi bi-file-earmark-pdf"></i> Export PDF</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('main.list_appointments') }}">Back to Appointments</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <p><strong>Patient:</strong> {{ appt.patient.name }} | <strong>Doctor:</strong> {{ appt.doctor.name }}</p>
+    <p><strong>Date:</strong> {{ appt.date_time.strftime("%Y-%m-%d %H:%M") }}</p>
+    <p><strong>Reason:</strong> {{ appt.reason or "—" }}</p>
+  </div>
+</div>
+
+<form method="post">
+  {{ form.hidden_tag() }}
+  <div class="mb-3">
+    {{ form.notes.label(class="form-label") }}
+    {{ form.notes(class="form-control", rows=5) }}
+  </div>
+  <button class="btn btn-primary">{{ form.submit.label.text }}</button>
+  <a class="btn btn-secondary" href="{{ url_for('main.list_appointments') }}">Cancel</a>
+</form>
+
+<hr/>
+
+<h5 class="mt-3">Saved Prescriptions</h5>
+<div class="list-group">
+  {% for pr in prescriptions %}
+    <div class="list-group-item">
+      <div class="d-flex w-100 justify-content-between">
+        <small class="text-muted">{{ pr.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+      </div>
+      <p class="mb-1">{{ pr.notes }}</p>
+    </div>
+  {% else %}
+    <div class="list-group-item">No prescriptions yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Patients <a class="btn btn-sm btn-primary" href="{{ url_for('main.add_patient') }}">Add Patient</a></h2>
+<table class="table table-striped">
+  <thead><tr><th>ID</th><th>Name</th><th>DOB</th><th>Contact</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for p in patients %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td>{{ p.name }}</td>
+      <td>{{ p.dob or "" }}</td>
+      <td>{{ p.contact }}</td>
+      <td>
+        <a class="btn btn-sm btn-secondary" href="{{ url_for('main.edit_patient', pid=p.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('main.delete_patient', pid=p.id) }}" style="display:inline" onsubmit="return confirm('Delete?')">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

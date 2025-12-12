@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block header_title %}
+  <h3 class="mb-0">Dashboard</h3>
+{% endblock %}
+
+{% block header_actions %}
+  <div class="d-flex gap-2">
+    {% if current_user.is_admin() %}
+      <!-- Button to open modal quick-add doctor -->
+      <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#doctorModal">
+        <i class="bi bi-person-plus"></i> Quick Add Doctor
+      </button>
+    {% endif %}
+    <a class="btn btn-primary" href="{{ url_for('main.add_appointment') }}"><i class="bi bi-calendar-plus"></i> New Appointment</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6 class="text-muted">Patients</h6>
+            <h2 class="mb-0">{{ patients }}</h2>
+          </div>
+          <div class="align-self-center">
+            <i class="bi bi-people fs-1 text-primary"></i>
+          </div>
+        </div>
+        <small class="text-muted">Manage patient records</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6 class="text-muted">Doctors</h6>
+            <h2 class="mb-0">{{ doctors }}</h2>
+          </div>
+          <div class="align-self-center">
+            <i class="bi bi-person-badge fs-1 text-success"></i>
+          </div>
+        </div>
+        <small class="text-muted">Manage doctors & schedules</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6 class="text-muted">Upcoming</h6>
+            <h6 class="mb-0">{{ upcoming|length }} next</h6>
+          </div>
+          <div class="align-self-center">
+            <i class="bi bi-clock-history fs-1 text-warning"></i>
+          </div>
+        </div>
+        <small class="text-muted">Next appointments</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h5 class="mb-3">Upcoming Appointments</h5>
+<div class="list-group mb-4">
+  {% for a in upcoming %}
+    <div class="list-group-item d-flex justify-content-between align-items-start">
+      <div>
+        <div class="fw-semibold">{{ a.patient.name }} <small class="text-muted">— {{ a.doctor.name }}</small></div>
+        <div class="text-muted small">{{ a.date_time.strftime("%Y-%m-%d %H:%M") }} · {{ a.reason or "—" }}</div>
+      </div>
+      <div class="text-end">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.manage_prescriptions', aid=a.id) }}"><i class="bi bi-journal-medical"></i></a>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.export_appointment_pdf', aid=a.id) }}"><i class="bi bi-file-earmark-pdf"></i></a>
+      </div>
+    </div>
+  {% else %}
+    <div class="list-group-item text-muted">No upcoming appointments</div>
+  {% endfor %}
+</div>
+
+<!-- Doctor Quick Add Modal (admin only) -->
+{% if current_user.is_admin() %}
+<div class="modal fade" id="doctorModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('main.add_doctor') }}">
+        {{ doctor_form.hidden_tag() }}
+        <div class="modal-header">
+          <h5 class="modal-title">Quick Add Doctor</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ doctor_form.name.label(class="form-label") }}
+              {{ doctor_form.name(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ doctor_form.specialty.label(class="form-label") }}
+              {{ doctor_form.specialty(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ doctor_form.contact.label(class="form-label") }}
+              {{ doctor_form.contact(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ doctor_form.email.label(class="form-label") }}
+              {{ doctor_form.email(class="form-control") }}
+            </div>
+
+            <div class="col-12">
+              <div class="form-check">
+                {{ doctor_form.create_user(class="form-check-input", id="createUserCheck") }}
+                <label class="form-check-label" for="createUserCheck">Create login for doctor</label>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              {{ doctor_form.username.label(class="form-label") }}
+              {{ doctor_form.username(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ doctor_form.password.label(class="form-label") }}
+              {{ doctor_form.password(class="form-control") }}
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" type="submit">Add Doctor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

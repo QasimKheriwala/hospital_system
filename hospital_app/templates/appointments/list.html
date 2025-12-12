@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 mb-0"><i class="bi bi-calendar-event me-2"></i>Appointments</h2>
+  <div>
+    <a class="btn btn-primary me-2" href="{{ url_for('main.add_appointment') }}"><i class="bi bi-plus-lg"></i> New</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('main.list_appointments') }}"><i class="bi bi-arrow-clockwise"></i> Refresh</a>
+  </div>
+</div>
+
+<table class="table table-hover align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>ID</th>
+      <th>Date & Time</th>
+      <th>Patient</th>
+      <th>Doctor</th>
+      <th>Reason</th>
+      <th>Status</th>
+      <th class="text-end">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in appointments %}
+    <tr>
+      <td>{{ a.id }}</td>
+      <td>{{ a.date_time.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>{{ a.patient.name }}</td>
+      <td>{{ a.doctor.name }}</td>
+      <td>{{ a.reason or "" }}</td>
+      <td>
+        {% if a.status == 'scheduled' %}
+          <span class="badge bg-success">Scheduled</span>
+        {% elif a.status == 'done' %}
+          <span class="badge bg-secondary">Done</span>
+        {% else %}
+          <span class="badge bg-danger">{{ a.status }}</span>
+        {% endif %}
+      </td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-info" title="View Prescriptions" href="{{ url_for('main.manage_prescriptions', aid=a.id) }}"><i class="bi bi-journal-medical"></i></a>
+
+        <a class="btn btn-sm btn-outline-primary" title="Export appointment PDF" href="{{ url_for('main.export_appointment_pdf', aid=a.id) }}">
+          <i class="bi bi-file-earmark-pdf"></i>
+        </a>
+
+        <a class="btn btn-sm btn-outline-success" title="Export prescription PDF" href="{{ url_for('main.export_prescription_pdf', aid=a.id) }}">
+          <i class="bi bi-file-medical"></i>
+        </a>
+
+        {% if a.status != 'canceled' %}
+          <form method="post" action="{{ url_for('main.cancel_appointment', aid=a.id) }}" style="display:inline">
+            <button class="btn btn-sm btn-warning" title="Cancel" onclick="return confirm('Cancel appointment?')"><i class="bi bi-x-circle"></i></button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+      <tr><td colspan="7" class="text-center">No appointments found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

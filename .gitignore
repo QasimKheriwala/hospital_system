@@ -1,0 +1,40 @@
+# Python cache / env
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtualenv
+venv/
+.venv/
+ENV/
+env/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+*.db
+*.sqlite
+hospital.db
+
+# env files
+.env
+instance/
+*.env
+
+# Pytest cache
+.pytest_cache/
+
+# logs
+*.log
+
+# compiled
+build/
+dist/
+*.egg-info/

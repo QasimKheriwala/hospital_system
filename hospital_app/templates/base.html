@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Hospital System{% endblock %}</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+  </head>
+  <body class="d-flex">
+    <!-- Sidebar -->
+    <nav id="sidebar" class="bg-white border-end">
+      <div class="sidebar-header text-center py-4">
+        <a href="{{ url_for('main.dashboard') }}" class="text-decoration-none text-dark">
+          <i class="bi bi-hospital-fill fs-3"></i>
+          <div class="fw-bold">Hospital</div>
+          <small class="text-muted">Records</small>
+        </a>
+      </div>
+
+      <ul class="nav flex-column px-2">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.list_patients') }}"><i class="bi bi-people me-2"></i> Patients</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.list_doctors') }}"><i class="bi bi-person-badge me-2"></i> Doctors</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.list_appointments') }}"><i class="bi bi-calendar-check me-2"></i> Appointments</a></li>
+      </ul>
+
+      <div class="mt-auto p-3">
+        {% if current_user.is_authenticated %}
+          <div class="small text-muted">Signed in as</div>
+          <div class="fw-semibold">{{ current_user.username }}</div>
+          <a class="btn btn-outline-danger btn-sm mt-2 w-100" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+        {% else %}
+          <a class="btn btn-primary w-100" href="{{ url_for('auth.login') }}">Login</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <!-- Page content -->
+    <div class="flex-grow-1">
+      <header class="bg-light border-bottom">
+        <div class="container-fluid py-2 d-flex justify-content-between align-items-center">
+          <div>
+            {% block header_title %}{% endblock %}
+          </div>
+          <div>
+            {% block header_actions %}{% endblock %}
+          </div>
+        </div>
+      </header>
+
+      <main class="container py-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="mb-3">
+              {% for category, msg in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                  {{ msg }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="bg-white border-top py-3">
+        <div class="container text-muted small">
+          Hospital Appointment &amp; Records — built with Flask
+        </div>
+      </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
